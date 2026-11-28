@@ -364,9 +364,6 @@ export const SettingsView = () => {
         )}
       </div>
 
-      {/* Coaching Registrations & Approval Panel */}
-      <CoachingApprovalsCard />
-
       {/* Cloud Database & Sync Management Section */}
       <DatabaseSyncSettings />
     </div>
