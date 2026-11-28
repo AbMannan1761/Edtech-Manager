@@ -19,7 +19,6 @@ import {
   X
 } from 'lucide-react';
 import { DatabaseSyncSettings } from './DatabaseSyncSettings';
-import { CoachingApprovalsCard } from './CoachingApprovalsCard';
 import { SUPER_ADMIN_EMAIL } from '../../services/googleSheetService';
 
 export const SettingsView = () => {
