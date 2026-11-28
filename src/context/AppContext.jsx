@@ -62,6 +62,24 @@ export const AppProvider = ({ children }) => {
   const [teachers, setTeachers] = useState(initialTeachers);
   const [settings, setSettings] = useState(initialSettings);
 
+  // Pending Coaching Registration Requests
+  const [pendingRegistrations, setPendingRegistrations] = useState(() => {
+    const saved = localStorage.getItem('eduone_pending_registrations');
+    return saved ? JSON.parse(saved) : [
+      {
+        id: 'REG-2026-101',
+        coachingName: 'প্রাইম এডুকেশন একাডেমি',
+        adminName: 'মো. রফিকুল ইসলাম',
+        phone: '01811-223344',
+        email: 'prime.edu@gmail.com',
+        address: 'মিরপুর-১০, ঢাকা',
+        plan: 'Standard Plan (৳৩০০/মাসিক)',
+        date: '২০২৬-১১-২৮',
+        status: 'pending'
+      }
+    ];
+  });
+
   // Modals state
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(() => localStorage.getItem('eduone_logged_in') !== 'false');
@@ -111,6 +129,10 @@ export const AppProvider = ({ children }) => {
   useEffect(() => {
     localStorage.setItem('eduone_attendance', JSON.stringify(attendance));
   }, [attendance]);
+
+  useEffect(() => {
+    localStorage.setItem('eduone_pending_registrations', JSON.stringify(pendingRegistrations));
+  }, [pendingRegistrations]);
 
   useEffect(() => {
     if (idCardStudent || receiptToPrint) {
@@ -311,6 +333,42 @@ export const AppProvider = ({ children }) => {
     );
   };
 
+  // Coaching Registration & Approval Actions
+  const submitCoachingRegistration = (regData) => {
+    const regId = `REG-2026-${String(pendingRegistrations.length + 101).padStart(3, '0')}`;
+    const newReg = {
+      ...regData,
+      id: regId,
+      date: new Date().toLocaleDateString('bn-BD'),
+      status: 'pending'
+    };
+    setPendingRegistrations(prev => [newReg, ...prev]);
+    return newReg;
+  };
+
+  const approveCoachingRegistration = (regId) => {
+    const target = pendingRegistrations.find(r => r.id === regId);
+    if (target) {
+      setSettings(prev => ({
+        ...prev,
+        coachingName: target.coachingName,
+        phone: target.phone || prev.phone,
+        email: target.email || prev.email,
+        address: target.address || prev.address,
+        currentPlan: target.plan || prev.currentPlan
+      }));
+      setPendingRegistrations(prev =>
+        prev.map(r => (r.id === regId ? { ...r, status: 'approved', approvedAt: new Date().toISOString() } : r))
+      );
+    }
+  };
+
+  const rejectCoachingRegistration = (regId) => {
+    setPendingRegistrations(prev =>
+      prev.map(r => (r.id === regId ? { ...r, status: 'rejected' } : r))
+    );
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -343,6 +401,10 @@ export const AppProvider = ({ children }) => {
         sendSms,
         addExam,
         updateExamMarks,
+        pendingRegistrations,
+        submitCoachingRegistration,
+        approveCoachingRegistration,
+        rejectCoachingRegistration,
         isLoginModalOpen,
         setIsLoginModalOpen,
         isLoggedIn,

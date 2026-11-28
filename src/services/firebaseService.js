@@ -125,3 +125,4 @@ export async function fetchFromFirebase(config) {
     attendance: fields.attendanceJson ? JSON.parse(fields.attendanceJson.stringValue) : {}
   };
 }
+
